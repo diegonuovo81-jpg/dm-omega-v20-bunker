@@ -131,8 +131,8 @@ def simula_v20():
     usa_ai = bool(data.get("usa_ai", True))
     norm = []
     for i in range(5):
-        src = partite[i] if i < len(partite) and isinstance(partite[i], dict) else {}
-                norm.append({"match": src.get("match") or f"Evento {i+1}",
+    src = partite[i] if i < len(partite) and isinstance(partite[i], dict) else {}
+    norm.append({"match": src.get("match") or f"Evento {i+1}",
                      "m_eq": src.get("m_eq") or "1X/X2 + Over 1.5", "q_eq": _safe_float(src.get("q_eq"), 1.25),
                      "m_bo": src.get("m_bo") or "DC + Over/Gol", "q_bo": _safe_float(src.get("q_bo"), 1.75),
                      "m_va": src.get("m_va") or "Combo Alta Spinta", "q_va": _safe_float(src.get("q_va"), 2.40)})
