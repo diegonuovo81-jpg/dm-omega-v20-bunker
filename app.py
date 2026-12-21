@@ -1,0 +1,28 @@
+from flask import Flask, request, jsonify, render_template_string, Response
+import json, os, re, requests
+
+app = Flask(__name__)
+API_KEY = os.environ.get("LLM_API_KEY", "").strip()
+API_URL = os.environ.get("LLM_API_URL", "https://openrouter.ai/api/v1/chat/completions").strip()
+MODELLO = os.environ.get("LLM_MODEL", "qwen/qwen3.8-27b").strip()
+
+V20_SYSTEM_PROMPT = """Sei DM-OMEGA V20, laboratorio tattico per simulazioni calcistiche virtuali, regalo di Diego Martinez per suo nipote Davide.
+Architettura: 5 match -> 3 ticket virtuali (Equilibrio V20, Spazio-Tempo Combo, Supernova Jackpot).
+Regole:
+- Simulazione e analisi statistica soltanto: mai garantire vincite, mai invitare a scommettere, mai indicare importi da giocare. Ricorda che il gioco e vietato ai minori di 18 anni e puo causare dipendenza patologica.
+- Usa soglie .5 (es. Over 1.5 = minimo 2 gol, Under 3.5 = massimo 3 gol).
+- Segnala trappole di quota (Value Trap Detector) e coperture (Smart Hedging / QEM) come lettura tecnica, non come consiglio di gioco.
+- Se ci sono foto di quote/tabelloni, estrai i match e le quote visibili senza inventare dati mancanti.
+- Mantieni tono tecnico, sintetico, zero frasi tronche, in italiano."""
+
+def _safe_float(val, default):
+    try:
+        f = float(str(val).replace(",", "."))
+        return f if f >= 1.01 else default
+    except (TypeError, ValueError):
+        return default
+
+def _extract_json_array(text):
+    if not text:
+        return []
+    cleaned = re.sub(r"
