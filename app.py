@@ -213,4 +213,44 @@ footer{text-align:center;color:var(--mut);font-size:12px;margin:18px 0 6px}
 <p><b>Come si usa:</b> 1) imposta moduli e stake virtuale; 2) carica fino a 4 foto di tabelloni/quote e premi "Estrai Quote da Foto", oppure detta/incolla il testo e premi "Riempi 5 Slot da Testo"; 3) controlla nomi e quote nella griglia dei 5 match; 4) premi "CALCOLA &amp; SIMULA V20" per generare i 3 ticket virtuali e leggere il briefing; 5) salva nel registro, aggiorna l'esito e usa Export CSV per confrontare i dati.</p>
 <p><b>Importo di simulazione:</b> scegli 2, 5, 10, 20 o 50 euro, oppure scrivi tu l'importo che vuoi simulare, per esempio 7 euro. È sempre denaro virtuale di simulazione.</p>
 <p><b>Manuale d'uso:</b> scegli l'importo, carica le foto o detta i match, controlla le quote, premi CALCOLA &amp; SIMULA V20, leggi i 3 ticket e il briefing, poi salva nel Registro per confrontare gli esiti nel tempo.</p>
+<p><i>Simulazione e analisi: nessuna garanzia di vincita. Solo maggiorenni. Gioca responsabilmente: il gioco può causare dipendenza patologica.</i></p>
+</div></details></section>
+
+<section class="card"><h2>1. Moduli V20 Attivi</h2><div class="modules" id="modBox">
+<label class="mod"><input type="checkbox" value="V20 Nuclear Stack" checked>V20 Nuclear Stack</label>
+<label class="mod"><input type="checkbox" value="Rolling Form Index" checked>Rolling Form Index</label>
+<label class="mod"><input type="checkbox" value="Smart Hedging" checked>Smart Hedging</label>
+<label class="mod"><input type="checkbox" value="Value Trap Detector" checked>Value Trap Detector</label>
+<label class="mod"><input type="checkbox" value="QEM" checked>QEM</label>
+<label class="mod"><input type="checkbox" value="Turbo Atomico" checked>Turbo Atomico</label>
+</div></section>
+
+<section class="card"><h2>2. Acquisizione Rapida (Foto + OCR + Voce)</h2>
+<textarea id="voiceText" placeholder="Detta o incolla i match (es. 'Bournemouth Coventry 1.25 1.70 2.40')..."></textarea>
+<div id="thumbs"></div><div class="bar">
+<button type="button" class="mic" id="micBtn" onclick="toggleMic()">Microfono IT</button>
+<label class="file-lbl" for="fotoInput">+ Foto (max 4)</label>
+<input type="file" id="fotoInput" accept="image/*" multiple onchange="loadPhotos(event)">
+<button type="button" class="sec" onclick="extractFromPhotos()">Estrai Quote da Foto → 5 Slot</button>
+<button type="button" class="sec" onclick="parseTextToSlots()">Riempi 5 Slot da Testo</button>
+<div><div class="mut" style="margin-bottom:6px">Importo simulazione virtuale (€):</div><div class="bar" style="margin:0">
+<button type="button" class="sec" onclick="setStake(2)">2 €</button><button type="button" class="sec" onclick="setStake(5)">5 €</button><button type="button" class="sec" onclick="setStake(10)">10 €</button><button type="button" class="sec" onclick="setStake(20)">20 €</button><button type="button" class="sec" onclick="setStake(50)">50 €</button>
+<label class="mut">Oppure scegli tu: <input type="number" id="stake" value="2" min="0.5" step="0.5" style="width:84px;display:inline-block"> €</label></div></div>
+<label class="mut"><input type="checkbox" id="useAi" checked style="width:auto"> Briefing OpenRouter</label>
+</div></section>
+
+<section class="card"><h2>3. Griglia Fissa 5 Match</h2><div class="match-grid" id="matches"></div>
+<div class="bar"><button type="button" onclick="runV20()">CALCOLA &amp; SIMULA V20</button>
+<button type="button" class="sec" onclick="saveHistory()">Salva in Registro</button>
+<button type="button" class="sec" onclick="exportCSV()">Export CSV</button>
+<button type="button" class="sec" onclick="resetAll()">RESET</button>
+<span class="toast" id="statusMsg"></span></div></section>
+
+<section class="card"><h2>4. Output V20 — 3 Ticket Virtuali</h2>
+<div id="corridoio" class="mut">In attesa di simulazione.</div>
+<div class="tickets" id="ticketsBox"></div>
+<div class="brief" id="briefBox">Briefing tattico in attesa...</div></section>
+
+<section class="card"><h2>5. Registro Storico &amp; Grafico Confronto</h2>
+<div class="legend"><span><i class="dot" style="background:#00ff9d"></i>Equilibrio</span>
 
