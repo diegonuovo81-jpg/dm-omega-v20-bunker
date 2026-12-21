@@ -204,4 +204,62 @@ footer{text-align:center;color:var(--mut);font-size:12px;margin:18px 0 6px}
 <div class="pills"><span class="pill">MODEL: {{ modello }}</span>
 <span class="pill {{ '' if ai_attiva else 'off' }}">{{ 'OPENROUTER ON' if ai_attiva else 'LOCAL MATH ONLY' }}</span></div></header>
 
+<div class="avviso"><b>🔞 Solo maggiorenni — simulazione statistica.</b> Questa applicazione serve per test logici, simulazioni virtuali e confronto statistico: non garantisce vincite, non è un consiglio di gioco e non sostituisce il controllo manuale delle quote reali. Il gioco è vietato ai minori di 18 anni e può causare dipendenza patologica. Gioca responsabilmente.</div>
+
+<section class="card"><details><summary>📖 Prefazione: che cos'è il Bunker V20 e come si usa</summary>
+<div class="prefazione">
+<p>Il <b>DM Omega V20 — Bunker Simulazioni</b> nasce da un'idea di <b>Davide</b>, progettata nei parametri e regalata dallo zio <b>Diego Martinez</b> con la stessa visione DM-OMEGA dello Studio Medico Didattico: precisione, dettagli e rifiniture, un passo alla volta.</p>
+<p>A differenza delle app standard che sparano un pronostico a testo libero, il Bunker separa il <b>calcolo deterministico</b> (moltiplicatori, soglie .5, controllo del corridoio 4.50–4.75 su Equilibrio V20) dal <b>briefing tattico AI</b>: così ogni ticket è verificabile, ripetibile e confrontabile nel tempo.</p>
+<p><b>Come si usa:</b> 1) imposta moduli e stake virtuale; 2) carica fino a 4 foto di tabelloni/quote e premi "Estrai Quote da Foto", oppure detta/incolla il testo e premi "Riempi 5 Slot da Testo"; 3) controlla nomi e quote nella griglia dei 5 match; 4) premi "CALCOLA &amp; SIMULA V20" per generare i 3 ticket virtuali e leggere il briefing; 5) salva nel registro, aggiorna l'esito e usa Export CSV per confrontare i dati.</p>
+<p><i>Simulazione e analisi: nessuna garanzia di vincita. Solo maggiorenni, gioco responsabile.</i></p>
+</div></details></section>
+
+<section class="card"><h2>1. Moduli V20 Attivi</h2><div class="modules" id="modBox">
+<label class="mod"><input type="checkbox" value="V20 Nuclear Stack" checked>V20 Nuclear Stack</label>
+<label class="mod"><input type="checkbox" value="Rolling Form Index" checked>Rolling Form Index</label>
+<label class="mod"><input type="checkbox" value="Smart Hedging" checked>Smart Hedging</label>
+<label class="mod"><input type="checkbox" value="Value Trap Detector" checked>Value Trap Detector</label>
+<label class="mod"><input type="checkbox" value="QEM" checked>QEM</label>
+<label class="mod"><input type="checkbox" value="Turbo Atomico" checked>Turbo Atomico</label>
+</div></section>
+
+<section class="card"><h2>2. Acquisizione Rapida (Foto + OCR + Voce)</h2>
+<textarea id="voiceText" placeholder="Detta o incolla i match (es. 'Bournemouth Coventry 1.25 1.70 2.40')..."></textarea>
+<div id="thumbs"></div><div class="bar">
+<button type="button" class="mic" id="micBtn" onclick="toggleMic()">Microfono IT</button>
+<label class="file-lbl" for="fotoInput">+ Foto (max 4)</label>
+<input type="file" id="fotoInput" accept="image/*" multiple onchange="loadPhotos(event)">
+<button type="button" class="sec" onclick="extractFromPhotos()">Estrai Quote da Foto → 5 Slot</button>
+<button type="button" class="sec" onclick="parseTextToSlots()">Riempi 5 Slot da Testo</button>
+<label class="mut">Stake virtuale (€): <input type="number" id="stake" value="5" min="1" step="0.5" style="width:84px;display:inline-block"></label>
+<label class="mut"><input type="checkbox" id="useAi" checked style="width:auto"> Briefing OpenRouter</label>
+</div></section>
+
+<section class="card"><h2>3. Griglia Fissa 5 Match</h2><div class="match-grid" id="matches"></div>
+<div class="bar"><button type="button" onclick="runV20()">CALCOLA &amp; SIMULA V20</button>
+<button type="button" class="sec" onclick="saveHistory()">Salva in Registro</button>
+<button type="button" class="sec" onclick="exportCSV()">Export CSV</button>
+<button type="button" class="sec" onclick="resetAll()">RESET</button>
+<span class="toast" id="statusMsg"></span></div></section>
+
+<section class="card"><h2>4. Output V20 — 3 Ticket Virtuali</h2>
+<div id="corridoio" class="mut">In attesa di simulazione.</div>
+<div class="tickets" id="ticketsBox"></div>
+<div class="brief" id="briefBox">Briefing tattico in attesa...</div></section>
+
+<section class="card"><h2>5. Registro Storico &amp; Grafico Confronto</h2>
+<div class="legend"><span><i class="dot" style="background:#00ff9d"></i>Equilibrio</span>
+<span><i class="dot" style="background:#00e5ff"></i>Combo</span>
+<span><i class="dot" style="background:#ffb703"></i>Supernova</span><span id="winStats">Win Rate: n/d</span></div>
+<div class="chart-wrap"><svg id="chartSvg" viewBox="0 0 960 190" width="100%" height="190"></svg></div>
+<table><thead><tr><th>Data/Ora</th><th>Stake</th><th>Equilibrio</th><th>Combo</th><th>Supernova</th><th>Esito</th></tr></thead>
+<tbody id="histBody"></tbody></table></section>
+
+<footer>DM Omega V20 — Bunker Simulazioni · Idea di Davide, regalo di Diego Martinez · Simulazione statistica, nessuna garanzia di vincita · 🔞 Solo maggiorenni</footer>
+</div>
+<script>
+const DEFAULTS=[{match:"Match 1",m_eq:"1X/X2 + Over 1.5",q_eq:1.25,m_bo:"DC + Over 2.5",q_bo:1.72,m_va:"Esito + Gol",q_va:2.40},{match:"Match 2",m_eq:"1X/X2 + Over 1.5",q_eq:1.24,m_bo:"DC + Gol",q_bo:1.75,m_va:"Esito + Over 2.5",q_va:2.35},{match:"Match 3",m_eq:"1X/X2 + Over 1.5",q_eq:1.26,m_bo:"DC + Over 1.5",q_bo:1.68,m_va:"Esito + Gol",q_va:2.50},{match:"Match 4",m_eq:"1X/X2 + Over 1.5",q_eq:1.25,m_bo:"DC + Over 2.5",q_bo:1.80,m_va:"Esito + Over 2.5",q_va:2.45},{match:"Match 5",m_eq:"1X/X2 + Over 1.5",q_eq:1.22,m_bo:"DC + Gol",q_bo:1.65,m_va:"Esito + Gol",q_va:2.20}];
+let photos=[],lastTickets=[],rec=null,listening=false,micTimer=null,micStop=false;
+function buildRows(items=DEFAULTS){const box=document.getElementById("matches");box.innerHTML="";for(let i=0;i<5;i++){const d=items[i]||DEFAULTS[i];const r=document.createElement("div");r.className="match-row";r.innerHTML=`<input class="m_name" value="${d.match}"><input class="m_eq_t" value="${d.m_eq}"><input class="m_eq_q" type="number" step="0.01" value="${d.q_eq}"><input class="m_bo_t" value="${d.m_bo}"><input class="m_bo_q" type="number" step="0.01" value="${d.q_bo}"><input class="m_va_t" value="${d.m_va}"><input class="m_va_q" type="number" step="0.01" value="${d.q_va}">`;box.appendChild(r)}}
+function getMatches(){return[...document.querySelectorAll(".match-row")].map((r,i)=>({match:r.querySelector(".m_name").value.trim()||`Match ${i+1}`,m_eq:r.querySelector(".m_eq_t").value.trim(),q_eq:parseFloat(r.querySelector(".m_eq_q").value)||1.25,m_bo:r.querySelector(".m_bo_t").value.trim(),q_bo:parseFloat(r.querySelector(".m_bo_q").value)||1.75,m_va:r.querySelector(".m_va_t").value.trim(),q_va:parseFloat(r.querySelector(".m_va_q").value)||2.40}))}
 
