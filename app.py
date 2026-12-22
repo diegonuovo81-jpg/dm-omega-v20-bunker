@@ -123,6 +123,7 @@ def estrai_foto_v20():
         return jsonify({"matches": out, "error": "" if out else "JSON non rilevato nella risposta AI."})
     except Exception as exc:
         return jsonify({"matches": [], "error": f"Errore estrazione: {exc}"}), 500 @app.post("/v20/simula")
+@app.post("/v20/simula")
 def simula_v20():
     data = request.get_json(force=True) or {}
     partite = data.get("partite") or []
