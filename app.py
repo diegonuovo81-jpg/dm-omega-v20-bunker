@@ -171,6 +171,7 @@ def simula_v20():
             ai_error = f"Errore AI: {exc}"
     return jsonify({"tickets": tickets, "corridoio_450_475": in_corridoio,
     
+    
     HTML = r"""<!DOCTYPE html>
     "briefing": briefing, "ai_error": ai_error, "briefing_troncato": briefing_troncato}) HTML = r"""<!DOCTYPE html> = r"""<!DOCTYPE html>
     <html lang="it"><head>
