@@ -210,4 +210,44 @@ footer{text-align:center;color:var(--mut);font-size:12px;margin:18px 0 6px}
 <p class="sub">Progetto Diego Martinez e Davide Santos · OCR Foto → 5 Slot · Voce IT · 4 Ticket · Grafico &amp; Export CSV</p></div>
 <div class="pills"><span class="pill">MODEL: {{ modello }}</span>
 <span class="pill {{ '' if ai_attiva else 'off' }}">{{ 'OPENROUTER ON' if ai_attiva else 'LOCAL MATH ONLY' }}</span></div></header>
+<div class="avviso"><b>🔞 Solo maggiorenni — simulazione statistica.</b> Questa applicazione serve per test logici, simulazioni virtuali e confronto statistico: non garantisce vincite, non è un consiglio di gioco e non sostituisce il controllo manuale delle quote reali. Il gioco è vietato ai minori di 18 anni e può causare dipendenza patologica. Gioca responsabilmente.</div>
+
+<section class="card"><details><summary>📖 Prefazione: che cos'è il Bunker V20 e come si usa</summary>
+<div class="prefazione">
+<p>Il <b>DM Omega V20 — Bunker Simulazioni</b> è il <b>Progetto Diego Martinez e Davide Santos</b>: idea e parametri di <b>Davide Santos</b>, realizzazione dello zio <b>Diego Martinez</b> con la stessa visione DM-OMEGA dello Studio Medico Didattico: precisione, dettagli e rifiniture, un passo alla volta.</p>
+<p>A differenza delle app standard che sparano un pronostico a testo libero, il Bunker separa il <b>calcolo deterministico</b> (moltiplicatori, soglie .5, controllo del corridoio 4.50–4.75 su Equilibrio V20) dal <b>briefing tattico AI</b>: così ogni ticket è verificabile, ripetibile e confrontabile nel tempo.</p>
+<p><b>Come si usa:</b> 1) imposta moduli e stake virtuale; 2) carica fino a 4 foto di tabelloni/quote e premi "Estrai Quote da Foto", oppure detta/incolla il testo e premi "Riempi 5 Slot da Testo"; 3) controlla nomi e quote nella griglia dei 5 match; 4) premi "CALCOLA &amp; SIMULA V20" per generare i 4 ticket virtuali e leggere il briefing; 5) salva nel registro, aggiorna l'esito e usa Export CSV per confrontare i dati.</p>
+<p><b>Importo di simulazione:</b> scegli 2, 5, 10, 20 o 50 euro, oppure scrivi tu l'importo che vuoi simulare, per esempio 7 euro. È sempre denaro virtuale di simulazione.</p>
+<p><b>Manuale d'uso:</b> scegli l'importo, carica le foto o detta i match, controlla le quote, premi CALCOLA &amp; SIMULA V20, leggi i 4 ticket e il briefing, poi salva nel Registro per confrontare gli esiti nel tempo. Le quote dei mercati non presenti nella foto 1X2 sono stimate/derivate dal modello e vanno sempre verificate. In più, il 4° ticket 🦅 Firma Falco: per ogni match scegli tu il mercato (Over/Under, Doppia Chance, Gol/No Gol, 1/X/2) e la sua quota, e il Bunker calcola la combinata simulata.</p>
+<p><i>Simulazione e analisi: nessuna garanzia di vincita. Solo maggiorenni. Gioca responsabilmente: il gioco può causare dipendenza patologica.</i></p>
+</div></details></section>
+
+<section class="card"><h2>1. Moduli V20 Attivi</h2><div class="modules" id="modBox">
+<label class="mod"><input type="checkbox" value="V20 Nuclear Stack" checked>V20 Nuclear Stack</label>
+<label class="mod"><input type="checkbox" value="Rolling Form Index" checked>Rolling Form Index</label>
+<label class="mod"><input type="checkbox" value="Smart Hedging" checked>Smart Hedging</label>
+<label class="mod"><input type="checkbox" value="Value Trap Detector" checked>Value Trap Detector</label>
+<label class="mod"><input type="checkbox" value="QEM" checked>QEM</label>
+<label class="mod"><input type="checkbox" value="Turbo Atomico" checked>Turbo Atomico</label>
+</div></section>
+
+<section class="card"><h2>2. Acquisizione Rapida (Foto + OCR + Voce)</h2>
+<textarea id="voiceText" placeholder="Detta o incolla i match (es. 'Bournemouth Coventry 1.25 1.70 2.40')..."></textarea>
+<div id="thumbs"></div><div class="bar">
+<button type="button" class="mic" id="micBtn" onclick="toggleMic()">Microfono IT</button>
+<label class="file-lbl" for="fotoInput">+ Foto (max 4)</label>
+<input type="file" id="fotoInput" accept="image/*" multiple onchange="loadPhotos(event)">
+<button type="button" class="sec" onclick="extractFromPhotos()">Estrai Quote da Foto → 5 Slot</button>
+<button type="button" class="sec" onclick="parseTextToSlots()">Riempi 5 Slot da Testo</button>
+<div><div class="mut" style="margin-bottom:6px">Importo simulazione virtuale (€):</div><div class="bar" style="margin:0">
+<button type="button" class="sec" onclick="setStake(2)">2 €</button><button type="button" class="sec" onclick="setStake(5)">5 €</button><button type="button" class="sec" onclick="setStake(10)">10 €</button><button type="button" class="sec" onclick="setStake(20)">20 €</button><button type="button" class="sec" onclick="setStake(50)">50 €</button>
+<label class="mut">Oppure scegli tu: <input type="number" id="stake" value="2" min="0.5" step="0.5" style="width:84px;display:inline-block"> €</label></div></div>
+<label class="mut"><input type="checkbox" id="useAi" checked style="width:auto"> Briefing OpenRouter</label>
+</div></section>
+
+<section class="card"><h2>3. Griglia Fissa 5 Match</h2><p class="mut">⚠️ Bordo giallo = quota stimata/derivata, non presente nella foto 1X2: verificala prima di simulare.</p><div class="match-grid" id="matches"></div>
+<div class="bar"><button type="button" onclick="runV20()">CALCOLA &amp; SIMULA V20</button>
+<button type="button" class="sec" onclick="saveHistory()">Salva in Registro</button>
+<button type="button" class="sec" onclick="exportCSV()">Export CSV</button>
+<button type="button" class="sec" id="btnCopyScheda" onclick="copySchedaOrdinata()">📋 Copia Scheda Ordinata</button>
 
