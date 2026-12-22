@@ -252,4 +252,34 @@ footer{text-align:center;color:var(--mut);font-size:12px;margin:18px 0 6px}
 <section class="card"><h2>4. Output V20 — 3 Ticket Virtuali</h2>
 <div id="corridoio" class="mut">In attesa di simulazione.</div>
 <div class="tickets" id="ticketsBox"></div>
+<div class="brief" id="briefBox">Briefing tattico in attesa...</div><div id="schedaPrint" style="display:none"></div></section>
+
+<section class="card"><h2>5. Registro Storico &amp; Grafico Confronto</h2>
+<div class="legend"><span><i class="dot" style="background:#00ff9d"></i>Equilibrio</span>
+<span><i class="dot" style="background:#00e5ff"></i>Combo</span>
+<span><i class="dot" style="background:#ffb703"></i>Supernova</span><span id="winStats">Win Rate: n/d</span></div>
+<div class="chart-wrap"><svg id="chartSvg" viewBox="0 0 960 190" width="100%" height="190"></svg></div>
+<table><thead><tr><th>Data/Ora</th><th>Stake</th><th>Equilibrio</th><th>Combo</th><th>Supernova</th><th>Esito</th></tr></thead>
+<tbody id="histBody"></tbody></table></section>
+
+<section class="card" style="text-align:center"><h2>❤️ Sostieni il progetto</h2><p class="mut">Se questa applicazione ti è utile, puoi lasciare una donazione volontaria a Diego Martinez per sostenere il progetto Diego Martinez e Davide Santos e mantenerlo vivo. La donazione è libera, non è il pagamento di pronostici e non garantisce vincite.</p><p><a href="https://ko-fi.com/studiomedicodidatticomartinez" target="_blank" rel="noopener" style="display:inline-block;background:#00e5ff;color:#04121f;font-weight:800;padding:14px 22px;border-radius:12px;text-decoration:none">☕ Dona a Diego su Ko-fi</a></p></section>
+
+<footer>DM Omega V20 — Bunker Simulazioni · Progetto Diego Martinez e Davide Santos · Simulazione statistica, nessuna garanzia di vincita · 🔞 Solo maggiorenni</footer>
+</div>
+<script>
+const DEFAULTS=[{match:"Match 1",m_eq:"1X/X2 + Over 1.5",q_eq:1.25,m_bo:"DC + Over 2.5",q_bo:1.72,m_va:"Esito + Gol",q_va:2.40},{match:"Match 2",m_eq:"1X/X2 + Over 1.5",q_eq:1.24,m_bo:"DC + Gol",q_bo:1.75,m_va:"Esito + Over 2.5",q_va:2.35},{match:"Match 3",m_eq:"1X/X2 + Over 1.5",q_eq:1.26,m_bo:"DC + Over 1.5",q_bo:1.68,m_va:"Esito + Gol",q_va:2.50},{match:"Match 4",m_eq:"1X/X2 + Over 1.5",q_eq:1.25,m_bo:"DC + Over 2.5",q_bo:1.80,m_va:"Esito + Over 2.5",q_va:2.45},{match:"Match 5",m_eq:"1X/X2 + Over 1.5",q_eq:1.22,m_bo:"DC + Gol",q_bo:1.65,m_va:"Esito + Gol",q_va:2.20}];
+let photos=[],lastTickets=[],rec=null,listening=false,micTimer=null,micStop=false;
+function setStake(v){document.getElementById("stake").value=v;setStatus("Importo simulazione: "+v+" €")}
+function buildRows(items=DEFAULTS){const box=document.getElementById("matches");box.innerHTML="";for(let i=0;i<5;i++){const d=items[i]||DEFAULTS[i];const r=document.createElement("div");r.className="match-row";r.innerHTML=`<input class="m_name" value="${d.match}"><input class="m_lega" placeholder="Lega" value="${d.lega||""}"><input class="m_ora" placeholder="Ora" value="${d.ora||""}"><input class="m_eq_t" value="${d.m_eq}"><input class="m_eq_q" type="number" step="0.01" value="${d.q_eq}"><input class="m_bo_t" value="${d.m_bo}"><input class="m_bo_q" type="number" step="0.01" value="${d.q_bo}"><input class="m_va_t" value="${d.m_va}"><input class="m_va_q" type="number" step="0.01" value="${d.q_va}"><select class="m_fx_t">${["Over 1.5","Over 2.5","Over 3.5","Under 2.5","Under 3.5","Doppia Chance 1X","Doppia Chance X2","Doppia Chance 12","Gol","No Gol","1","X","2"].map(o=>`<option ${o===(d.m_fx||"Over 2.5")?"selected":""}>${o}</option>`).join("")}</select><input class="m_fx_q" type="number" step="0.01" value="${d.q_fx||1.90}">`;box.appendChild(r)}}
+function getMatches(){return[...document.querySelectorAll(".match-row")].map((r,i)=>({match:r.querySelector(".m_name").value.trim()||`Match ${i+1}`,lega:r.querySelector(".m_lega").value.trim(),ora:r.querySelector(".m_ora").value.trim(),m_eq:r.querySelector(".m_eq_t").value.trim(),q_eq:parseFloat(r.querySelector(".m_eq_q").value)||1.25,m_bo:r.querySelector(".m_bo_t").value.trim(),q_bo:parseFloat(r.querySelector(".m_bo_q").value)||1.75,m_va:r.querySelector(".m_va_t").value.trim(),q_va:parseFloat(r.querySelector(".m_va_q").value)||2.40,m_fx:r.querySelector(".m_fx_t").value,q_fx:parseFloat(r.querySelector(".m_fx_q").value)||1.90}))}
+function parseTextToSlots(){const lines=document.getElementById("voiceText").value.split(/\n|;/).map(s=>s.trim()).filter(Boolean).slice(0,5);const rows=document.querySelectorAll(".match-row");lines.forEach((line,i)=>{const nums=(line.match(/\d+[.,]\d+/g)||[]).map(n=>parseFloat(n.replace(",",".")));const name=line.replace(/\d+[.,]\d+/g,"").replace(/[-–—]+$/,"").trim()||`Match ${i+1}`;rows[i].querySelector(".m_name").value=name;if(nums[0])rows[i].querySelector(".m_eq_q").value=nums[0];if(nums[1])rows[i].querySelector(".m_bo_q").value=nums[1];if(nums[2])rows[i].querySelector(".m_va_q").value=nums[2]});setStatus("Slot aggiornati dal testo.")}
+function toggleMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const btn=document.getElementById("micBtn");if(!SR){alert("Microfono vocale non supportato da questo browser: usa Chrome oppure scrivi a mano.");return}
+if(listening){micStop=true;listening=false;clearTimeout(micTimer);btn.classList.remove("on");btn.textContent="Microfono IT";try{rec.stop()}catch(e){}return}
+micStop=false;listening=true;btn.classList.add("on");btn.textContent="Stop Voce";
+rec=new SR();rec.lang="it-IT";rec.continuous=true;rec.interimResults=true;
+let base=document.getElementById("voiceText").value;let finale="";
+const chiudi=()=>{clearTimeout(micTimer);micTimer=setTimeout(()=>{if(listening){micStop=true;listening=false;btn.classList.remove("on");btn.textContent="Microfono IT";try{rec.stop()}catch(e){}}},5000)};
+rec.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finale+=t+" ";else interim+=t}
+document.getElementById("voiceText").value=(base?base+"\n":"")+finale+interim;chiudi()};
+rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){micStop=true;listening=false;btn.classList.remove("on");btn.textContent="Microfono IT";alert("Microfono non autorizzato: consenti il microfono al browser oppure scrivi a mano.")}};
 
