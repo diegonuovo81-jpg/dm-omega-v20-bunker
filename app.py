@@ -122,8 +122,7 @@ def estrai_foto_v20():
                             "stimate": [k for k in (item.get("stimate") or []) if k in ("q_eq", "q_bo", "q_va")]})
         return jsonify({"matches": out, "error": "" if out else "JSON non rilevato nella risposta AI."})
     except Exception as exc:
-        return jsonify({"matches": [], "error": f"Errore estrazione: {exc}"}), 500
-        @app.post("/v20/simula")
+        return jsonify({"matches": [], "error": f"Errore estrazione: {exc}"}), 500        @app.post("/v20/simula")
 def simula_v20():
     data = request.get_json(force=True) or {}
     partite = data.get("partite") or []
