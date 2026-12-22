@@ -117,4 +117,54 @@ def estrai_foto_v20():
                             "q_bo": _safe_float(item.get("q_bo"), 1.75),
                             "q_va": _safe_float(item.get("q_va"), 2.40), "lega": str(item.get("lega") or "").strip(), "ora": str(item.get("ora") or "").strip()})
         return jsonify({"matches": out, "error": "" if out else "JSON non rilevato nella risposta AI."})
-        
+            except Exception as exc:
+        return jsonify({"matches": [], "error": f"Errore estrazione: {exc}"}), 500
+
+@app.post("/v20/simula")
+def simula_v20():
+    data = request.get_json(force=True) or {}
+    partite = data.get("partite") or []
+    stake = _safe_float(data.get("stake"), 5.0)
+    note_voce = (data.get("note_voce") or "").strip()
+    immagini = data.get("immagini") or []
+    moduli = data.get("moduli") or []
+    usa_ai = bool(data.get("usa_ai", True))
+    norm = []
+    for i in range(5):
+        src = partite[i] if i < len(partite) and isinstance(partite[i], dict) else {}
+        norm.append({"match": src.get("match") or f"Evento {i+1}",
+                     "m_eq": src.get("m_eq") or "1X/X2 + Over 1.5", "q_eq": _safe_float(src.get("q_eq"), 1.25),
+                     "m_bo": src.get("m_bo") or "DC + Over/Gol", "q_bo": _safe_float(src.get("q_bo"), 1.75),
+                     "m_va": src.get("m_va") or "Combo Alta Spinta", "q_va": _safe_float(src.get("q_va"), 2.40), "lega": src.get("lega") or "", "ora": src.get("ora") or "", "m_fx": src.get("m_fx") or "Over 2.5", "q_fx": _safe_float(src.get("q_fx"), 1.90)})
+    tickets = calcola_ticket_v20(norm, stake)
+    eq_molt = tickets[0]["moltiplicatore"]
+    in_corridoio = 4.50 <= eq_molt <= 4.75
+    briefing, ai_error = "", ""
+    if usa_ai and API_KEY:
+        content_parts = [{"type": "text", "text": (
+            f"Moduli attivi: {', '.join(moduli) if moduli else 'V20 Stack'}.\n"
+            f"Stake virtuale di simulazione: EUR {stake:.2f}. Corridoio 4.50-4.75 su Equilibrio: {in_corridoio}.\n"
+            f"Note/dettagli vocali: {note_voce or 'nessuna'}.\nTicket calcolati: {tickets}\n"
+            "Fornisci: 1) Check Value Trap & Smart Hedging in 3 righe, 2) Lettura quote/foto se presenti, "
+            "3) Verdetto sintetico. Ricorda in chiusura: simulazione statistica, nessuna garanzia di vincita.")}]
+        for img in immagini[:4]:
+            if isinstance(img, str) and img.startswith("data:image/"):
+                content_parts.append({"type": "image_url", "image_url": {"url": img}})
+        try:
+            resp = requests.post(API_URL,
+                headers={"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"},
+                json={"model": MODELLO, "temperature": 0.25, "max_tokens": 550, "reasoning": {"enabled": False},
+                      "messages": [{"role": "system", "content": V20_SYSTEM_PROMPT},
+                                   {"role": "user", "content": content_parts}]}, timeout=45)
+            if resp.ok:
+                briefing = resp.json().get("choices", [{}])[0].get("message", {}).get("content", "")
+            else:
+                ai_error = f"OpenRouter HTTP {resp.status_code}"
+        except Exception as exc:
+            ai_error = f"Errore AI: {exc}"
+    return jsonify({"tickets": tickets, "corridoio_450_475": in_corridoio,
+                    "briefing": briefing, "ai_error": ai_error})
+
+HTML = r"""<!DOCTYPE html>
+<html lang="it"><head>
+
