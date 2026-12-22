@@ -171,7 +171,8 @@ def simula_v20():
             ai_error = f"Errore AI: {exc}"
     return jsonify({"tickets": tickets, "corridoio_450_475": in_corridoio,  HTML = r"""<!DOCTYPE html>
     "briefing": briefing, "ai_error": ai_error, "briefing_troncato": briefing_troncato}) HTML = r"""<!DOCTYPE html> = r"""<!DOCTYPE html>  HTML = r"""<!DOCTYPE html>    HTML = r"""<!DOCTYPE html>
-     <html lang="it"><head>
+HTML = r"""<!DOCTYPE html>
+<html lang="it"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DM Omega V20 — Bunker Simulazioni</title>
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml">
