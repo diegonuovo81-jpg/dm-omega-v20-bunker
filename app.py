@@ -64,3 +64,63 @@ def calcola_ticket_v20(partite, stake=5.0):
                         "ritorno_simulato": round(stake * molt, 2), "gambe": gambe})
     return tickets
     
+@app.get("/")
+def home():
+    return render_template_string(HTML, modello=MODELLO, ai_attiva=bool(API_KEY))
+
+@app.get("/health")
+def health():
+    return jsonify({"status": "ok", "protocol": "DM-OMEGA-V20", "ai_configured": bool(API_KEY)})
+
+@app.get("/icon.svg")
+def icona():
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#050814"/><circle cx="256" cy="256" r="205" fill="none" stroke="#00e5ff" stroke-width="18"/><circle cx="256" cy="256" r="178" fill="#0c1328" stroke="#00ff9d" stroke-width="4"/><text x="256" y="240" text-anchor="middle" font-family="Arial" font-size="92" font-weight="bold" fill="#00e5ff">V20</text><text x="256" y="330" text-anchor="middle" font-family="Arial" font-size="44" font-weight="bold" fill="#00ff9d">DM-OMEGA</text></svg>'
+    return Response(svg, mimetype="image/svg+xml")
+
+@app.get("/manifest.webmanifest")
+def manifest():
+    return jsonify({"name": "DM Omega V20 - Bunker Simulazioni", "short_name": "V20 Bunker",
+                    "start_url": "/", "display": "standalone", "background_color": "#050814",
+                    "theme_color": "#050814",
+                    "icons": [{"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]})
+
+@app.post("/v20/estrai-foto")
+def estrai_foto_v20():
+    data = request.get_json(force=True) or {}
+    immagini = data.get("immagini") or []
+    valid_imgs = [img for img in immagini[:4] if isinstance(img, str) and img.startswith("data:image/")]
+    if not valid_imgs:
+        return jsonify({"matches": [], "error": "Nessuna immagine valida caricata."}), 400
+    if not API_KEY:
+        return jsonify({"matches": [], "error": "LLM_API_KEY non configurata su Render."}), 400
+    prompt = ("Estrai fino a 5 partite di calcio dalle immagini fornite. "
+              "Rispondi SOLO con un array JSON valido di massimo 5 oggetti, senza testo extra, con queste chiavi: "
+              '[{"match":"Squadra A - Squadra B","q_eq":1.25,"q_bo":1.75,"q_va":2.40,"lega":"","ora":"","stimate":["q_eq","q_bo","q_va"]}]. '
+              "Se vedi solo quote 1/X/2, ricava stime coerenti per q_eq (copertura bassa), "
+              "q_bo (combo media) e q_va (alta spinta) mantenendo valori >= 1.05 e indica in stimate "
+              "ogni quota NON presente nella foto e quindi stimata/derivata; stimate vuota se tutte visibili. "
+              "Non inventare partite non visibili.")
+    content = [{"type": "text", "text": prompt}]
+    for img in valid_imgs:
+        content.append({"type": "image_url", "image_url": {"url": img}})
+    try:
+        resp = requests.post(API_URL,
+            headers={"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"},
+            json={"model": MODELLO, "temperature": 0.1, "max_tokens": 500, "reasoning": {"enabled": False},
+                  "messages": [{"role": "user", "content": content}]}, timeout=45)
+        if not resp.ok:
+            return jsonify({"matches": [], "error": f"OpenRouter HTTP {resp.status_code}"}), 502
+        raw = resp.json().get("choices", [{}])[0].get("message", {}).get("content", "")
+        parsed = _extract_json_array(raw)
+        out = []
+        for item in parsed[:5]:
+            if isinstance(item, dict):
+                out.append({"match": str(item.get("match") or "Match").strip(),
+                            "q_eq": _safe_float(item.get("q_eq"), 1.25),
+                            "q_bo": _safe_float(item.get("q_bo"), 1.75),
+                            "q_va": _safe_float(item.get("q_va"), 2.40), "lega": str(item.get("lega") or "").strip(), "ora": str(item.get("ora") or "").strip(),
+                            "stimate": [k for k in (item.get("stimate") or []) if k in ("q_eq", "q_bo", "q_va")]})
+        return jsonify({"matches": out, "error": "" if out else "JSON non rilevato nella risposta AI."})
+    except Exception as exc:
+        return jsonify({"matches": [], "error": f"Errore estrazione: {exc}"}), 500
+        
