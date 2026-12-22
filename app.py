@@ -116,7 +116,9 @@ def estrai_foto_v20():
                             "q_bo": _safe_float(item.get("q_bo"), 1.75),
                             "q_va": _safe_float(item.get("q_va"), 2.40), "lega": str(item.get("lega") or "").strip(), "ora": str(item.get("ora") or "").strip()})
         return jsonify({"matches": out, "error": "" if out else "JSON non rilevato nella risposta AI."}       except Exception as "error": f"Errore estrazione: {exc}"}), 500
-
+    except Exception as exc:
+        return jsonify({"matches": [], "error": f"Errore estrazione: {exc}"}), 500
+        
 @app.post("/v20/simula")
 def simula_v20():
     data = request.get_json(force=True) or {}
