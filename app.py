@@ -66,7 +66,7 @@ def calcola_ticket_v20(partite, stake=5.0):
 
 @app.get("/")
 def home():
-    return render_template_string(HTML, modello=MODELLO, ai_attiva=bool(API_KEY))   @app.get("/health")
+    return render_template_string(HTML, modello=MODELLO, ai_attiva=bool(API_KEY))   
 def health():
     return jsonify({"status": "ok", "protocol": "DM-OMEGA-V20", "ai_configured": bool(API_KEY)})
 
