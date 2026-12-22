@@ -66,8 +66,7 @@ def calcola_ticket_v20(partite, stake=5.0):
 
 @app.get("/")
 def home():
-    return render_template_string(HTML, modello=MODELLO, ai_attiva=bool(API_KEY))
-  @app.get("/health")
+    return render_template_string(HTML, modello=MODELLO, ai_attiva=bool(API_KEY))  @app.get("/health")
 def health():
     return jsonify({"status": "ok", "protocol": "DM-OMEGA-V20", "ai_configured": bool(API_KEY)})
 
@@ -118,7 +117,7 @@ def estrai_foto_v20():
                             "q_va": _safe_float(item.get("q_va"), 2.40), "lega": str(item.get("lega") or "").strip(), "ora": str(item.get("ora") or "").strip()})
         return jsonify({"matches": out, "error": "" if out else "JSON non rilevato nella risposta AI."})
             except Exception as exc:
-        return jsonify({"matches": [], "error": f"Errore estrazione: {exc}"}), 500
+        return jsonify({"matches": "error": f"Errore estrazione: {exc}"}), 500
 
 @app.post("/v20/simula")
 def simula_v20():
