@@ -244,7 +244,9 @@ footer{text-align:center;color:var(--mut);font-size:12px;margin:18px 0 6px}
 </div></section>
 
 <section class="card"><h2>2. Acquisizione Rapida (Foto + OCR + Voce)</h2>
-<textarea id="voiceText" placeholder="Detta o incolla i match (es. 'Bournemouth Coventry 1.25 1.70 2.40')..."></textarea>
+<textarea id="voiceText" placeholder="Detta o incolla match e stato squadre: infortuni, classifica, capocannonieri, recuperi..."></textarea>
+<div class="bar"><a class="sec" target="_blank" href="https://www.diretta.it/">📊 Classifiche e stato squadre</a><a class="sec" target="_blank" href="https://www.legaseriea.it/">🇮🇹 Serie A ufficiale</a></div>
+
 <div id="thumbs"></div><div class="bar">
 <button type="button" class="mic" id="micBtn" onclick="toggleMic()">Microfono IT</button>
 <label class="file-lbl" for="fotoInput">+ Foto (max 4)</label>
