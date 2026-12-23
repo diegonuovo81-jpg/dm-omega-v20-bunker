@@ -158,8 +158,9 @@ def simula_v20():
             f"Moduli attivi: {', '.join(moduli) if moduli else 'V20 Stack'}.\n"
             f"Stake virtuale di simulazione: EUR {stake:.2f}. Corridoio 4.50-4.75 su Equilibrio: {in_corridoio}.\n"
             f"Usa SOLO questi dati reali della griglia, non citare squadre o quote diverse: partite={partite} stake={stake} ticket={tickets}. Vietato inventare squadre, quote o importi.\n"
-            "Fornisci: 1) Check Value Trap & Smart Hedging in 3 righe, 2) Lettura quote/foto se presenti, "
-            "3) Stato squadre: ragiona su andamento, classifica, recuperi e assenze SOLO se ricavabili dai dati forniti; se non verificabili scrivi dati non verificati, mai inventare infortuni o cannonieri. 4) Verdetto sintetico. Ricorda in chiusura: simulazione statistica, nessuna garanzia di vincita.")}]            f"Stato squadre fornito dall'utente (infortuni, classifica, capocannonieri, recuperi): {note_voce or 'non fornito'}. Usalo solo se presente, non inventare.\n"
+            "Fornisci: 1) Check Value Trap & Smart Hedging in 3 righe, 2) Lettura quote/foto se presenti, "            f"Stato squadre fornito dall'utente (infortuni, classifica, capocannonieri, recuperi): {note_voce or 'non fornito'}. Usalo solo se presente, non inventare.\n"
+            
+            "3) Stato squadre: ragiona su andamento, classifica, recuperi e assenze SOLO se ricavabili dai dati forniti; se non verificabili scrivi dati non verificati, mai inventare infortuni o cannonieri. 4) Verdetto sintetico. Ricorda in chiusura: simulazione statistica, nessuna garanzia di vincita.")}]           
             
         for img in immagini[:4]:
             if isinstance(img, str) and img.startswith("data:image/"):
