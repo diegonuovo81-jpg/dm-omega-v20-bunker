@@ -63,7 +63,7 @@ def calcola_ticket_v20(partite, stake=5.0):
                 elif qva >= 2.60: mercato_auto, q = "Under 3.5 (scelta V20)", 1.45
                 else: mercato_auto, q = "Doppia Chance (scelta V20)", 1.55
                 molt *= q
-                        gambe.append({"slot": idx, "match": str(p.get("match") or f"Match {idx}").strip(), "mercato": mercato_auto, "quota": round(q, 2)})
+                gambe.append({"slot": idx, "match": str(p.get("match") or f"Match {idx}").strip(), "mercato": mercato_auto, "quota": round(q, 2)})
                 continue
             q = _safe_float(p.get(q_key), 1.30)
             molt *= q
