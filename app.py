@@ -198,4 +198,54 @@ header{border:1px solid rgba(0,229,255,.55);border-radius:18px;padding:18px;back
 h1{margin:0;font-size:24px;color:var(--accent)}.sub{margin:4px 0 0;color:var(--mut);font-size:13px}
 .pills{display:flex;gap:8px;flex-wrap:wrap}.pill{padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--ok);color:var(--ok)}
 .pill.off{border-color:var(--warn);color:var(--warn)}
+.avviso{margin-top:16px;border:1px solid var(--warn);border-radius:14px;padding:14px;background:rgba(255,183,3,.08);font-size:14px}
+.card{margin-top:16px;background:var(--panel);border:1px solid rgba(0,229,255,.32);border-radius:16px;padding:16px}
+.card h2{margin:0 0 12px;font-size:16px;color:var(--accent)}
+details summary{cursor:pointer;color:var(--accent);font-weight:700;font-size:16px}
+.prefazione{margin-top:12px;font-size:15px}
+.modules{display:flex;flex-wrap:wrap;gap:8px}.mod{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid rgba(255,255,255,.12);padding:7px 11px;border-radius:10px;font-size:13px}
+.match-grid{display:grid;gap:10px}.match-row{display:grid;grid-template-columns:2fr 1fr .7fr 1.2fr .8fr 1.2fr .8fr 1.2fr .8fr 1.2fr .8fr;gap:8px;align-items:center;background:var(--panel2);padding:10px;border-radius:12px}
+@media(max-width:860px){.match-row{grid-template-columns:1fr 1fr}}
+input,textarea,select{width:100%;background:#070c1b;color:var(--txt);border:1px solid rgba(0,229,255,.35);border-radius:9px;padding:8px 10px;font-size:13px}
+textarea{min-height:76px}.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+button,.file-lbl{border:0;border-radius:11px;padding:11px 16px;font-weight:700;font-size:14px;cursor:pointer;color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+button.sec{background:#1d2a4a;border:1px solid rgba(148,184,255,.35)}button.mic.on{background:linear-gradient(90deg,#ff0066,#ff6b35)}
+input[type=file]{display:none}#thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#thumbs img{width:110px;height:110px;object-fit:cover;border-radius:10px;border:1px solid var(--accent)}
+.tickets{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}@media(max-width:860px){.tickets{grid-template-columns:1fr}}
+.tcard{background:var(--panel2);border:1px solid rgba(0,229,255,.35);border-radius:14px;padding:14px}.tcard h3{margin:0 0 6px;color:var(--accent);font-size:15px}.kpi{font-size:22px;font-weight:800;color:var(--ok)}.mut{color:var(--mut);font-size:12px}
+ul.legs{margin:10px 0 0;padding-left:18px;font-size:13px}.brief{margin-top:12px;background:#070c1b;border-left:4px solid var(--accent);border-radius:10px;padding:12px;white-space:pre-wrap;font-size:14px}
+.chart-wrap{background:#070c1b;border-radius:12px;padding:10px;margin-bottom:10px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-bottom:6px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid rgba(255,255,255,.1);padding:8px;text-align:left}.toast{font-size:12px;color:var(--ok)}
+footer{text-align:center;color:var(--mut);font-size:12px;margin:18px 0 6px}
+@media print{body{background:#fff;color:#111}.card,footer{display:none!important}#schedaPrint{display:block!important;color:#111;font-family:Georgia,serif;line-height:1.5}section.card:has(#schedaPrint){display:block!important;border:none;background:#fff}section.card:has(#schedaPrint)>h2,section.card:has(#schedaPrint)>#corridoio,section.card:has(#schedaPrint)>#ticketsBox,section.card:has(#schedaPrint)>#briefBox{display:none!important}}
+</style></head><body><div class="wrap">
+<header><div><h1>DM OMEGA V20 — BUNKER SIMULAZIONI</h1>
+<p class="sub">Progetto Diego Martinez e Davide Santos · OCR Foto → 5 Slot · Voce IT · 4 Ticket · Grafico &amp; Export CSV</p></div>
+<div class="pills"><span class="pill">MODEL: {{ modello }}</span>
+<span class="pill {{ '' if ai_attiva else 'off' }}">{{ 'OPENROUTER ON' if ai_attiva else 'LOCAL MATH ONLY' }}</span></div></header>
+
+<div class="avviso"><b>🔞 Solo maggiorenni — simulazione statistica.</b> Questa applicazione serve per test logici, simulazioni virtuali e confronto statistico: non garantisce vincite, non è un consiglio di gioco e non sostituisce il controllo manuale delle quote reali. Il gioco è vietato ai minori di 18 anni e può causare dipendenza patologica. Gioca responsabilmente.</div>
+
+<section class="card"><details><summary>📖 Prefazione: che cos'è il Bunker V20 e come si usa</summary>
+<div class="prefazione">
+<p>Il <b>DM Omega V20 — Bunker Simulazioni</b> è il <b>Progetto Diego Martinez e Davide Santos</b>: idea e parametri di <b>Davide Santos</b>, realizzazione dello zio <b>Diego Martinez</b> con la stessa visione DM-OMEGA dello Studio Medico Didattico: precisione, dettagli e rifiniture, un passo alla volta.</p>
+<p>A differenza delle app standard che sparano un pronostico a testo libero, il Bunker separa il <b>calcolo deterministico</b> (moltiplicatori, soglie .5, controllo del corridoio 4.50–4.75 su Equilibrio V20) dal <b>briefing tattico AI</b>: così ogni ticket è verificabile, ripetibile e confrontabile nel tempo.</p>
+<p><b>Come si usa:</b> 1) imposta moduli e stake virtuale; 2) carica fino a 4 foto di tabelloni/quote e premi "Estrai Quote da Foto", oppure detta/incolla il testo e premi "Riempi 5 Slot da Testo"; 3) controlla nomi e quote nella griglia dei 5 match; 4) premi "CALCOLA &amp; SIMULA V20" per generare i 4 ticket virtuali e leggere il briefing; 5) salva nel registro, aggiorna l'esito e usa Export CSV per confrontare i dati.</p>
+<p><b>Importo di simulazione:</b> scegli 2, 5, 10, 20 o 50 euro, oppure scrivi tu l'importo che vuoi simulare, per esempio 7 euro. È sempre denaro virtuale di simulazione.</p>
+<p><b>Manuale d'uso:</b> scegli l'importo, carica le foto o detta i match, controlla le quote, premi CALCOLA &amp; SIMULA V20, leggi i 4 ticket e il briefing, poi salva nel Registro per confrontare gli esiti nel tempo. Le quote dei mercati non presenti nella foto 1X2 sono stimate/derivate dal modello e vanno sempre verificate. In più, il 4° ticket 🦅 Firma Falco: è il Bunker V20 a scegliere il mercato per ogni match partendo da squadre e quote 1X2, e calcola la combinata simulata con quote stimate da verificare.</p>
+<p><i>Simulazione e analisi: nessuna garanzia di vincita. Solo maggiorenni. Gioca responsabilmente: il gioco può causare dipendenza patologica.</i></p>
+</div></details></section>
+
+<section class="card"><h2>1. Moduli V20 Attivi</h2><div class="modules" id="modBox">
+<label class="mod"><input type="checkbox" value="V20 Nuclear Stack" checked>V20 Nuclear Stack</label>
+<label class="mod"><input type="checkbox" value="Rolling Form Index" checked>Rolling Form Index</label>
+<label class="mod"><input type="checkbox" value="Smart Hedging" checked>Smart Hedging</label>
+<label class="mod"><input type="checkbox" value="Value Trap Detector" checked>Value Trap Detector</label>
+<label class="mod"><input type="checkbox" value="QEM" checked>QEM</label>
+<label class="mod"><input type="checkbox" value="Turbo Atomico" checked>Turbo Atomico</label>
+</div></section>
+
+<section class="card"><h2>2. Acquisizione Rapida (Foto + OCR + Voce)</h2>
+<textarea id="voiceText" placeholder="Detta o incolla match e stato squadre: infortuni, classifica, capocannonieri, recuperi..."></textarea>
+<div class="bar"><a class="sec" target="_blank" href="https://www.diretta.it/">📊 Classifiche e stato squadre</a><a class="sec" target="_blank" href="https://www.legaseriea.it/">🇮🇹 Serie A ufficiale</a></div>
 
