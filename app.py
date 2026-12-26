@@ -148,4 +148,54 @@ def simula_v20():
         norm.append({"match": src.get("match") or f"Evento {i+1}",
                      "m_eq": src.get("m_eq") or "1X/X2 + Over 1.5", "q_eq": _safe_float(src.get("q_eq"), 1.25),
                      "m_bo": src.get("m_bo") or "DC + Over/Gol", "q_bo": _safe_float(src.get("q_bo"), 1.75),
-                     
+                         "m_va": src.get("m_va") or "Combo Alta Spinta", "q_va": _safe_float(src.get("q_va"), 2.40), "lega": src.get("lega") or "", "ora": src.get("ora") or "", "m_fx": src.get("m_fx") or "Over 2.5", "q_fx": _safe_float(src.get("q_fx"), 1.90)})
+    tickets = calcola_ticket_v20(norm, stake)
+    eq_molt = tickets[0]["moltiplicatore"]
+    in_corridoio = 4.50 <= eq_molt <= 4.75
+    briefing, ai_error, briefing_troncato = "", "", False
+    if usa_ai and API_KEY:
+        content_parts = [{"type": "text", "text": (
+            f"Moduli attivi: {', '.join(moduli) if moduli else 'V20 Stack'}.\n"
+            f"Stake virtuale di simulazione: EUR {stake:.2f}. Corridoio 4.50-4.75 su Equilibrio: {in_corridoio}.\n"
+            f"Usa SOLO questi dati reali della griglia, non citare squadre o quote diverse: partite={partite} stake={stake} ticket={tickets}. Vietato inventare squadre, quote o importi.\n"
+            "Fornisci: 1) Check Value Trap & Smart Hedging in 3 righe, 2) Lettura quote/foto se presenti, "            f"Stato squadre fornito dall'utente (infortuni, classifica, capocannonieri, recuperi): {note_voce or 'non fornito'}. Usalo solo se presente, non inventare.\n"
+            
+            "3) Stato squadre: ragiona su andamento, classifica, recuperi e assenze SOLO se ricavabili dai dati forniti; se non verificabili scrivi dati non verificati, mai inventare infortuni o cannonieri. 4) Verdetto sintetico. Ricorda in chiusura: simulazione statistica, nessuna garanzia di vincita.")}]           
+            
+        for img in immagini[:4]:
+            if isinstance(img, str) and img.startswith("data:image/"):
+                content_parts.append({"type": "image_url", "image_url": {"url": img}})
+        try:
+            resp = requests.post(API_URL,
+                headers={"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"},
+                json={"model": MODELLO, "temperature": 0.25, "max_tokens": 900, "reasoning": {"enabled": False},
+                      "messages": [{"role": "system", "content": V20_SYSTEM_PROMPT},
+                                   {"role": "user", "content": content_parts}]}, timeout=45)
+            if resp.ok:
+                choice = resp.json().get("choices", [{}])[0]
+                briefing = choice.get("message", {}).get("content", "")
+                briefing_troncato = choice.get("finish_reason") == "length"
+                if briefing_troncato:
+                    briefing += "\n\n⚠️ Avviso: briefing tagliato per limite token, potrebbe mancare la parte finale."
+            else:
+                ai_error = f"OpenRouter HTTP {resp.status_code}"
+        except Exception as exc:
+            ai_error = f"Errore AI: {exc}"
+    return jsonify({"tickets": tickets, "corridoio_450_475": in_corridoio,
+                    "briefing": briefing, "ai_error": ai_error, "briefing_troncato": briefing_troncato})
+     
+HTML = r"""<!DOCTYPE html>
+<html lang="it"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DM Omega V20 — Bunker Simulazioni</title>
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#050814"><meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#050814;--panel:#0c1328;--panel2:#111b38;--accent:#00e5ff;--accent2:#3b82f6;--ok:#00ff9d;--warn:#ffb703;--txt:#eef6ff;--mut:#95adc9}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(circle at top,#0d1b3e,var(--bg) 65%);color:var(--txt);padding:16px;line-height:1.5}
+.wrap{max-width:1060px;margin:0 auto}
+header{border:1px solid rgba(0,229,255,.55);border-radius:18px;padding:18px;background:rgba(12,19,40,.88);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center}
+h1{margin:0;font-size:24px;color:var(--accent)}.sub{margin:4px 0 0;color:var(--mut);font-size:13px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}.pill{padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--ok);color:var(--ok)}
+.pill.off{border-color:var(--warn);color:var(--warn)}
+
