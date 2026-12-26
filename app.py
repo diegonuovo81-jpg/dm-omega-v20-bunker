@@ -98,7 +98,7 @@ def estrai_foto_v20():
     data = request.get_json(force=True) or {}
     immagini = data.get("immagini") or []
     valid_imgs = [img for img in immagini[:4] if isinstance(img, str) and img.startswith("data:image/")]
-     if not valid_imgs:
+    if not valid_imgs:
         return jsonify({"matches": [], "error": "Nessuna immagine valida caricata."}), 400
     if not API_KEY:
         return jsonify({"matches": [], "error": "LLM_API_KEY non configurata su Render."}), 400
