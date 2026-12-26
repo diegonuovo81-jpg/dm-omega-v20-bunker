@@ -98,4 +98,54 @@ def estrai_foto_v20():
     data = request.get_json(force=True) or {}
     immagini = data.get("immagini") or []
     valid_imgs = [img for img in immagini[:4] if isinstance(img, str) and img.startswith("data:image/")]
-    
+     if not valid_imgs:
+        return jsonify({"matches": [], "error": "Nessuna immagine valida caricata."}), 400
+    if not API_KEY:
+        return jsonify({"matches": [], "error": "LLM_API_KEY non configurata su Render."}), 400
+    prompt = ("Estrai TUTTE le partite visibili fino a 5, conta ogni riga del blocco: se vedi 5 partite restituisci esattamente 5 oggetti, non fermarti a 4. "
+              "Rispondi SOLO con un array JSON valido di massimo 5 oggetti, senza testo extra, con queste chiavi: "
+              '[{"match":"Squadra A - Squadra B","q_eq":1.25,"q_bo":1.75,"q_va":2.40,"lega":"","ora":"","stimate":["q_eq","q_bo","q_va"]}]. '
+              "Se vedi solo quote 1/X/2, ricava stime coerenti per q_eq (copertura bassa), "
+              "q_bo (combo media) e q_va (alta spinta) mantenendo valori >= 1.05 e indica in stimate "
+              "ogni quota NON presente nella foto e quindi stimata/derivata; stimate vuota se tutte visibili. "
+              "Non inventare partite non visibili.")
+    content = [{"type": "text", "text": prompt}]
+    for img in valid_imgs:
+        content.append({"type": "image_url", "image_url": {"url": img}})
+    try:
+        resp = requests.post(API_URL,
+            headers={"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"},
+            json={"model": MODELLO, "temperature": 0.1, "max_tokens": 900, "reasoning": {"enabled": False},
+                  "messages": [{"role": "user", "content": content}]}, timeout=45)
+        if not resp.ok:
+            return jsonify({"matches": [], "error": f"OpenRouter HTTP {resp.status_code}"}), 502
+        raw = resp.json().get("choices", [{}])[0].get("message", {}).get("content", "")
+        parsed = _extract_json_array(raw)
+        out = []
+        for item in parsed[:5]:
+            if isinstance(item, dict):
+                        out.append({"match": str(item.get("match") or "Match").strip(),
+                            "q_eq": _safe_float(item.get("q_eq"), 1.25),
+                            "q_bo": _safe_float(item.get("q_bo"), 1.75),
+                            "q_va": _safe_float(item.get("q_va"), 2.40), "lega": str(item.get("lega") or "").strip(), "ora": str(item.get("ora") or "").strip(),
+                            "stimate": [k for k in (item.get("stimate") or []) if k in ("q_eq", "q_bo", "q_va")]})
+        return jsonify({"matches": out, "error": "" if out else "JSON non rilevato nella risposta AI."})
+    except Exception as exc:
+        return jsonify({"matches": [], "error": f"Errore estrazione: {exc}"}), 500
+
+@app.post("/v20/simula")
+def simula_v20():
+    data = request.get_json(force=True) or {}
+    partite = data.get("partite") or []
+    stake = _safe_float(data.get("stake"), 5.0)
+    note_voce = (data.get("note_voce") or "").strip()
+    immagini = data.get("immagini") or []
+    moduli = data.get("moduli") or []
+    usa_ai = bool(data.get("usa_ai", True))
+    norm = []
+    for i in range(5):
+        src = partite[i] if i < len(partite) and isinstance(partite[i], dict) else {}
+        norm.append({"match": src.get("match") or f"Evento {i+1}",
+                     "m_eq": src.get("m_eq") or "1X/X2 + Over 1.5", "q_eq": _safe_float(src.get("q_eq"), 1.25),
+                     "m_bo": src.get("m_bo") or "DC + Over/Gol", "q_bo": _safe_float(src.get("q_bo"), 1.75),
+                     
