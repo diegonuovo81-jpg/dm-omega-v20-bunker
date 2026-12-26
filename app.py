@@ -48,4 +48,54 @@ def calcola_ticket_v20(partite, stake=5.0):
     profili = [
         ("Equilibrio V20", "q_eq", "m_eq", "1X/X2 + Over 1.5"),
         ("Spazio-Tempo Combo", "q_bo", "m_bo", "DC + Over/Gol"),
-        
+          ("Supernova Jackpot", "q_va", "m_va", "Combo Alta Spinta"),
+        ("🦅 Firma Falco — Scelta V20", "q_fx", "m_fx", "Mercato scelto dal Bunker da squadre e quote"),
+    ]
+    tickets = []
+    for nome, q_key, m_key, tag in profili:
+        molt = 1.0
+        gambe = []
+        for idx, p in enumerate(partite[:5], start=1):
+            if nome.startswith("🦅"):
+                qeq = _safe_float(p.get("q_eq"), 1.25); qva = _safe_float(p.get("q_va"), 2.40)
+                if qeq <= 1.28: mercato_auto, q = "Over 1.5 (scelta V20)", 1.35
+                elif qeq <= 1.40: mercato_auto, q = "Gol (scelta V20)", 1.70
+                elif qva >= 2.60: mercato_auto, q = "Under 3.5 (scelta V20)", 1.45
+                else: mercato_auto, q = "Doppia Chance (scelta V20)", 1.55
+                molt *= q
+                gambe.append({"slot": idx, "match": str(p.get("match") or f"Match {idx}").strip(), "mercato": mercato_auto, "quota": round(q, 2)})
+                continue
+            q = _safe_float(p.get(q_key), 1.30)
+            molt *= q
+            gambe.append({"slot": idx, "match": str(p.get("match") or f"Match {idx}").strip(),
+                          "mercato": str(p.get(m_key) or tag).strip(), "quota": round(q, 2)})
+        tickets.append({"profilo": nome, "tag": tag, "moltiplicatore": round(molt, 2),
+                        "ritorno_simulato": round(stake * molt, 2), "gambe": gambe})
+    return tickets
+
+@app.get("/")
+def home():
+    return render_template_string(HTML, modello=MODELLO, ai_attiva=bool(API_KEY))
+
+@app.get("/health")
+def health():
+    return jsonify({"status": "ok", "protocol": "DM-OMEGA-V20", "ai_configured": bool(API_KEY)})
+
+@app.get("/icon.svg")
+def icona():
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#050814"/><circle cx="256" cy="256" r="205" fill="none" stroke="#00e5ff" stroke-width="18"/><circle cx="256" cy="256" r="178" fill="#0c1328" stroke="#00ff9d" stroke-width="4"/><text x="256" y="240" text-anchor="middle" font-family="Arial" font-size="92" font-weight="bold" fill="#00e5ff">V20</text><text x="256" y="330" text-anchor="middle" font-family="Arial" font-size="44" font-weight="bold" fill="#00ff9d">DM-OMEGA</text></svg>'
+    return Response(svg, mimetype="image/svg+xml")
+
+@app.get("/manifest.webmanifest")
+def manifest():
+    return jsonify({"name": "DM Omega V20 - Bunker Simulazioni", "short_name": "V20 Bunker",
+                    "start_url": "/", "display": "standalone", "background_color": "#050814",
+                    "theme_color": "#050814",
+                    "icons": [{"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]})
+
+@app.post("/v20/estrai-foto")
+def estrai_foto_v20():
+    data = request.get_json(force=True) or {}
+    immagini = data.get("immagini") or []
+    valid_imgs = [img for img in immagini[:4] if isinstance(img, str) and img.startswith("data:image/")]
+    
