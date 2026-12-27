@@ -285,6 +285,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;margin:18px 0 6px}
 
 <section class="card" style="text-align:center"><h2>❤️ Sostieni il progetto</h2><p class="mut">Se questa applicazione ti è utile, puoi lasciare una donazione volontaria a Diego Martinez per sostenere il progetto Diego Martinez e Davide Santos e mantenerlo vivo. La donazione è libera, non è il pagamento di pronostici e non garantisce vincite.</p><p><a href="https://ko-fi.com/studiomedicodidatticomartinez" target="_blank" rel="noopener" style="display:inline-block;background:#00e5ff;color:#04121f;font-weight:800;padding:14px 22px;border-radius:12px;text-decoration:none">☕ Dona a Diego su Ko-fi</a></p></section>
 
+<section class="card"><h2>📲 Novità: pulsante Installa</h2><p>Abbiamo aggiunto il pulsante <strong>Installa</strong> per mettere il Bunker sulla schermata Home del tuo telefono, come una piccola app. Aprilo da Chrome e tocca il pulsante giallo: lo ritrovi sempre subito, senza cercare il link.</p></section>
 <footer>DM Omega V20 — Bunker Simulazioni · Progetto Diego Martinez e Davide Santos · Simulazione statistica, nessuna garanzia di vincita · 🔞 Solo maggiorenni</footer>
 </div>
 <script>
