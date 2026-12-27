@@ -322,6 +322,8 @@ async function copySchedaOrdinata(){if(!lastTickets.length){setStatus("Prima sim
 function stampaScheda(){if(!lastTickets.length){setStatus("Prima simula, poi stampa la scheda.");return}const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");document.getElementById("schedaPrint").innerHTML="<h1>DM Omega V20 — Bunker Simulazioni</h1><pre style=\"white-space:pre-wrap;font-family:Georgia,serif\">"+esc(schedaTesto())+"</pre><p>Briefing tattico:</p><pre style=\"white-space:pre-wrap;font-family:Georgia,serif\">"+esc(document.getElementById("briefBox").textContent)+"</pre>";window.print()}
 function setStatus(m){document.getElementById("statusMsg").textContent=m}
 buildRows();renderHistory();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js');}
+let p;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();p=e;let b=document.createElement('button');b.textContent='📲 Installa Bunker V20';b.style.cssText='position:fixed;bottom:16px;right:16px;z-index:9999;background:#ffb703;color:#050814;font-weight:800;padding:14px 18px;border-radius:14px;border:0';b.onclick=async()=>{b.remove();p.prompt();await p.userChoice;};document.body.appendChild(b);});
 </script></body></html>"""
 
 if __name__ == "__main__":
