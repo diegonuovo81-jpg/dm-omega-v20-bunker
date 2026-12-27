@@ -92,7 +92,11 @@ def manifest():
                     "start_url": "/", "display": "standalone", "background_color": "#050814",
                     "theme_color": "#050814",
                     "icons": [{"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]})
-
+# Bunker installabile
+@app.get("/sw.js")
+def service_worker():
+    return Response("self.addEventListener('fetch',e=>{});", mimetype="application/javascript")
+    
 @app.post("/v20/estrai-foto")
 def estrai_foto_v20():
     data = request.get_json(force=True) or {}
