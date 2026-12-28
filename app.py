@@ -92,7 +92,8 @@ def dati_veri_v20():
             righe.append("  Assenze/infortuni API: " + (", ".join(assenti) if assenti else "nessuna segnalata nell'endpoint"))
         except Exception:
             pass
-    testo = "DATI VERI API-FOOTBALL (verificati, prossimi 4 giorni, cache 30 min):\n" + "\n".join(righe)
+        testo = "DATI VERI API-FOOTBALL (verificati, prossimi 4 giorni, cache 30 min):\nDEBUG TEST: " + " | ".join(debug) + "\n" + "\n".join(righe)
+        
     return jsonify({"testo": testo, "trovate": trovate, "error": ""})
 
 
