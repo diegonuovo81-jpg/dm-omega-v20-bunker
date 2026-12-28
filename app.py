@@ -45,12 +45,20 @@ def dati_veri_v20():
         return jsonify({"testo": "", "trovate": 0, "error": "SPORTS_API_KEY non configurata su Render."}), 400
     data = request.get_json(force=True) or {}
     partite = data.get("partite") or []
-    fixtures = []
+        fixtures, debug = [], []
     try:
         for delta in (0, 1, 2, 3):
             giorno = (date.today() + timedelta(days=delta)).isoformat()
             res = _sports_get("/fixtures", {"date": giorno, "timezone": "Europe/Rome"})
-            fixtures += res.get("response") or []
+            trov = res.get("response") or []
+            fixtures += trov
+            debug.append(f"{giorno}: HTTP {200 if trov else 'vuoto/errore ' + str(res.get('errors') or '')} fixture={len(trov)}")
+            
+    
+        
+            
+            
+            
     except Exception as exc:
         return jsonify({"testo": "", "trovate": 0, "error": f"Errore API sportiva: {exc}"}), 502
     righe, trovate = [], 0
