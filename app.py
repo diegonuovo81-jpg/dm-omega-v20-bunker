@@ -251,7 +251,8 @@ def simula_v20():
             f"Usa SOLO questi dati reali della griglia, non citare squadre o quote diverse: partite={partite} stake={stake} ticket={tickets}. Vietato inventare squadre, quote o importi.\n"
             "Fornisci: 1) Check Value Trap & Smart Hedging in 3 righe, 2) Lettura quote/foto se presenti, "            f"Stato squadre fornito dall'utente (infortuni, classifica, capocannonieri, recuperi): {note_voce or 'non fornito'}. Usalo solo se presente, non inventare.\n"
             
-            "Descrivi le quote Firma Falco esattamente come nei ticket, senza dire variabili se sono uguali. "
+                        "Descrivi le quote Firma Falco esattamente come nei ticket, senza dire variabili se sono uguali. La favorita di ogni partita e' la squadra con quota 1X2 piu' bassa tra 1 e 2: non invertire mai favorita e sfavorita. "
+            
             "3) Stato squadre: ragiona su andamento, classifica, recuperi e assenze SOLO se ricavabili dai dati forniti; se non verificabili scrivi dati non verificati, mai inventare infortuni o cannonieri. 4) Verdetto sintetico. Ricorda in chiusura: simulazione statistica, nessuna garanzia di vincita.")}]           
             
         for img in immagini[:4]:
