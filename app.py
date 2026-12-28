@@ -45,7 +45,7 @@ def dati_veri_v20():
         return jsonify({"testo": "", "trovate": 0, "error": "SPORTS_API_KEY non configurata su Render."}), 400
     data = request.get_json(force=True) or {}
     partite = data.get("partite") or []
-        fixtures, debug = [], []
+    fixtures, debug = [], []
     try:
         for delta in (0, 1, 2, 3):
             giorno = (date.today() + timedelta(days=delta)).isoformat()
