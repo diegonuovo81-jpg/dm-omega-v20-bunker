@@ -91,8 +91,8 @@ def dati_veri_v20():
             assenti = [f"{x['player']['name']} ({x['team']['name']}, {x['player'].get('type') or x['player'].get('reason') or 'assente'})" for x in (inj.get("response") or [])[:12]]
             righe.append("  Assenze/infortuni API: " + (", ".join(assenti) if assenti else "nessuna segnalata nell'endpoint"))
         except Exception:
-            pass
-            testo = "DATI VERI API-FOOTBALL (verificati, prossimi 4 giorni, cache 30 min):\nDEBUG TEST: " + " | ".join(debug) + "\n" + "\n".join(righe)
+            pass 
+        testo = "DATI VERI API-FOOTBALL (verificati, prossimi 4 giorni, cache 30 min):\nDEBUG TEST: " + " | ".join(debug) + "\n" + "\n".join(righe)
             
         
     return jsonify({"testo": testo, "trovate": trovate, "error": ""})
