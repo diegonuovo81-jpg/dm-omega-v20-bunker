@@ -358,7 +358,8 @@ footer{text-align:center;color:var(--mut);font-size:12px;margin:18px 0 6px}
 
 <section class="card"><h2>2. Acquisizione Rapida (Foto + OCR + Voce)</h2>
 <textarea id="voiceText" placeholder="Detta o incolla match e stato squadre: infortuni, classifica, capocannonieri, recuperi..."></textarea>
-<div class="bar"><button type="button" class="sec" onclick="datiVeri()">📡 Dati veri API (gratis)</button><a class="sec" target="_blank" href="https://www.diretta.it/">📊 Classifiche e stato squadre</a><a class="sec" target="_blank" href="https://www.legaseriea.it/">🇮🇹 Serie A ufficiale</a></div>
+<div class="bar"><button type="button" class="sec" onclick="datiVeri()">📡 Dati veri API (gratis)</button><label class="mod"><input type="checkbox" id="diagToggle">Diagnostica</label>
+<a class="sec" target="_blank" href="https://www.diretta.it/">📊 Classifiche e stato squadre</a><a class="sec" target="_blank" href="https://www.legaseriea.it/">🇮🇹 Serie A ufficiale</a></div>
 
 <div id="thumbs"></div><div class="bar">
 <button type="button" class="mic" id="micBtn" onclick="toggleMic()">Microfono IT</button>
