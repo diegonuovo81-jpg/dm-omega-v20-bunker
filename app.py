@@ -15,7 +15,8 @@ def _norm_name(t):
     t = re.sub(r"[^a-z0-9 ]", " ", t)
     stop = {"fc","cf","sc","ac","as","ss","us","calcio","football","club","the"}
     t = " ".join(w for w in t.split() if w not in stop)
-    alias = {"leeds united":"leeds","tottenham hotspur":"tottenham","blackburn rovers":"blackburn","manchester city":"man city","wrexham afc":"wrexham","brighton hove albion":"brighton","sporting lisbona":"sporting cp","sporting lisbon":"sporting cp","famalicao":"famalicao","casa pia":"casa pia","casa pia ac":"casa pia"}
+        alias = {"leeds united":"leeds","tottenham hotspur":"tottenham","blackburn rovers":"blackburn","manchester city":"man city","wrexham afc":"wrexham","brighton hove albion":"brighton","sporting lisbona":"sporting cp","sporting lisbon":"sporting cp","famalicao":"famalicao","casa pia":"casa pia","casa pia ac":"casa pia","queens park rangers":"qpr","swansea city":"swansea","charlton athletic":"charlton","lincoln city":"lincoln"}
+
 
     return alias.get(t, t)
 
