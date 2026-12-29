@@ -275,7 +275,7 @@ def simula_v20():
         try:
             resp = requests.post(API_URL,
                 headers={"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"},
-                json={"model": MODELLO, "temperature": 0.25, "max_tokens": 900, "reasoning": {"enabled": False},
+                json={"model": MODELLO, "temperature": 0.25, "max_tokens": 1400, "reasoning": {"enabled": False},
                       "messages": [{"role": "system", "content": V20_SYSTEM_PROMPT},
                                    {"role": "user", "content": content_parts}]}, timeout=45)
             if resp.ok:
